@@ -162,19 +162,63 @@ test("an empty Dreamplane deck reuses the bottom card, starting with the Base", 
   endTurn(game);
   assert.equal(player.stack.length, 11);
   assert.equal(player.stack[10].name, base);
-  assert.equal(game.phase, "placement"); // Nothing left to pass.
+  assert.equal(game.phase, "placement"); // Neither player can pass their Base.
+});
+
+test("a reused Dreamplane can be passed once, but the Base can't", () => {
+  const game = started();
+  const player = game.players[0];
+  for (let i = 0; i < 12; i++) endTurn(game); // Turn 13: the Base went by on turn 12.
+  assert.equal(player.stack.length, 11);
+  act(game, 0, "end_placement", {});
+  act(game, 1, "end_placement", {});
+  if (game.active === 1) act(game, 1, "dreamplane", {});
+  assert.equal(game.phase, "dreamplane");
+  assert.equal(game.active, 0);
+  const passed = player.stack[10].id;
+  const next = player.stack[0].id;
+  assert.equal(act(game, 0, "dreamplane", { pass: true }), "");
+  assert.equal(player.plane_discard[0].id, passed);
+  assert.equal(player.stack[9].id, next);
+  assert.notEqual(act(game, 0, "dreamplane", { pass: true }), "");
+
+  player.stack = [{ ...player.stack.find((c) => c.type === "Base") }];
+  flipDreamplane(game, player);
+  assert.equal(player.stack.length, 1);
+  assert.equal(player.can_pass, false);
+});
+
+test("drawing from an empty deck costs 3 Morale for each missing card", () => {
+  const game = started();
+  const player = game.players[0];
+  player.deck = player.deck.slice(0, 1);
+  draw(game, player, 1);
+  assert.equal(player.morale, 50);
+  draw(game, player, 1);
+  assert.equal(player.morale, 47);
+  draw(game, player, 2);
+  assert.equal(player.morale, 41);
+});
+
+test("a Dreamplane gives the dedication written in the spreadsheet", () => {
+  const edited = cardsCsv.replace(/^(Deserted Island,Dreamplane,Asylum,None,No),1,/m, "$1,3,");
+  assert.notEqual(edited, cardsCsv);
+  const player = started().players[0];
+  player.stack = [loadDecks(edited, decksCsv).Asylum.Dreamplane.find((c) => c.name === "Deserted Island")];
+  assert.equal(dedication(player, "Asylum"), 3);
 });
 
 test("the higher Morale wins at the end of a turn, and a tie plays on", () => {
   const game = started();
   game.players[0].morale = game.players[1].morale = -3;
-  assert.equal(checkWinner(game), false);
+  assert.equal(checkWinner(game, true), false);
   game.players[1].morale = -4;
-  assert.equal(checkWinner(game), true);
+  assert.equal(checkWinner(game, false), true);
   assert.equal(game.winner, 0);
   const rich = started();
   rich.players[1].morale = 100;
-  assert.equal(checkWinner(rich), true);
+  assert.equal(checkWinner(rich, false), false); // Only at the end of a turn.
+  assert.equal(checkWinner(rich, true), true);
   assert.equal(rich.winner, 1);
 });
 

@@ -35,8 +35,8 @@ separated)** with the same names and columns:
 
 - `cards/cards.csv` has one row per card, with the columns of the original card list.
   `Damage` is the Dreamshape's Attack. For a Dreamplane, `Mentality` is the energy it
-  gives on the turn it is flipped and `Tenacity` the energy on every turn after. Leave
-  its `Dedication` empty for 1.
+  gives on the turn it is flipped and `Tenacity` the energy on every turn after.
+  `Dedication` is what a Dreamshape needs, and what a Dreamplane or Base gives.
 - `cards/decks.csv` lists the decks: one Base, 10 Dreamplanes (up to 2 copies of each)
   and 30 Dreamshapes (up to 3 copies of each). A new name in the `Deck` column makes a
   new deck.
@@ -51,14 +51,17 @@ Distorts, Attachments and Landmarks. Action windows and choosing targets are ski
 because nothing can use them yet. Bases give energy and dedication, but their effects do
 nothing. Leaving a match, or losing the connection, loses it.
 
-Where the rulebook is silent or says two things, the game does this for now:
+Where the rulebook leaves room, Sean decided:
 
 - Unspent energy is lost at the end of the turn.
-- Every Base and Dreamplane gives 1 dedication to its faction, on the turn it is flipped
-  and every turn after.
-- Drawing from an empty deck does nothing, and there is no hand limit.
-- Reaching exactly 100 Morale wins.
-- A Dreamplane reused after that deck runs out can't be passed.
+- Having to draw from an empty main deck costs 3 Morale. There is no hand limit.
+- Having 100 Morale or more at the end of a turn wins.
+- Once the Dreamplane deck is empty, the oldest card in play is flipped each turn. It can
+  be passed to the discard like any other, except the Base, which can never be passed.
+
+Still a guess:
+
+- A Dreamplane gives the same dedication on the turn it is flipped as on later turns.
 - A Legendary Dreamplane blocks other Legendaries only on the turn it is on top.
 
 ## What is where

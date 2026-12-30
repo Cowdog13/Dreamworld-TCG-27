@@ -7,6 +7,7 @@
 const STARTING_MORALE = 50;
 const WINNING_MORALE = 100;
 const STARTING_HAND = 4;
+const EMPTY_DECK_DAMAGE = 3; // Morale lost for each card you should draw but can't.
 const INITIATIVES = 4;
 const ROWS = 2; // Row 0 is the front row, row 1 the back row.
 const COLUMNS = 4; // Column 0 faces the opponent's column 0.
@@ -228,7 +229,7 @@ function act(game, seat, kind, data) {
 function chooseFirst(game, seat, goFirst) {
   game.first = goFirst ? seat : 1 - seat;
   say(game, game.players[game.first].name + " goes first.");
-  game.players.forEach(function (player) { draw(player, STARTING_HAND); });
+  game.players.forEach(function (player) { draw(game, player, STARTING_HAND); });
   game.phase = "mulligan";
   return "";
 }
@@ -238,7 +239,7 @@ function mulligan(game, player, ids) {
   if (!Array.isArray(ids)) return "Choose which cards to replace.";
   const aside = player.hand.filter(function (card) { return ids.indexOf(card.id) >= 0; });
   player.hand = player.hand.filter(function (card) { return ids.indexOf(card.id) < 0; });
-  draw(player, aside.length);
+  draw(game, player, aside.length);
   player.deck = player.deck.concat(aside);
   shuffle(player.deck);
   player.ready = true;
@@ -248,9 +249,14 @@ function mulligan(game, player, ids) {
   return "";
 }
 
-// Drawing from an empty deck does nothing.
-function draw(player, count) {
-  player.hand = player.hand.concat(player.deck.splice(0, count));
+function draw(game, player, count) {
+  const drawn = player.deck.splice(0, count);
+  player.hand = player.hand.concat(drawn);
+  const damage = (count - drawn.length) * EMPTY_DECK_DAMAGE;
+  if (damage > 0) {
+    player.morale -= damage;
+    say(game, player.name + " has no cards left to draw and loses " + damage + " Morale.");
+  }
 }
 
 function startTurn(game) {
@@ -258,7 +264,7 @@ function startTurn(game) {
   if (game.turn > 1) game.first = 1 - game.first;
   say(game, "Turn " + game.turn + ". " + game.players[game.first].name + " has priority.");
   game.players.forEach(function (player) {
-    draw(player, 1);
+    draw(game, player, 1);
     player.played_legendary = false;
     if (game.turn > 1) flipDreamplane(game, player);
     gainEnergy(player);
@@ -269,12 +275,14 @@ function startTurn(game) {
 }
 
 // Puts the next Dreamplane on top of the stack. Once that deck is empty, the bottom
-// card of the stack moves to the top instead, and counts as newly played.
+// (oldest) card of the stack moves to the top instead, and counts as newly played.
+// Any Dreamplane can be passed, but never the Base.
 function flipDreamplane(game, player) {
-  player.can_pass = player.planes.length > 0;
-  const card = player.can_pass ? player.planes.shift() : player.stack.shift();
+  const reused = player.planes.length === 0;
+  const card = reused ? player.stack.shift() : player.planes.shift();
   player.stack.push(card);
-  say(game, player.name + (player.can_pass ? " flipped " : " reused ") + card.name + ".");
+  player.can_pass = card.type !== "Base";
+  say(game, player.name + (reused ? " reused " : " flipped ") + card.name + ".");
 }
 
 // Energy is set afresh every turn, so what was left over is lost.
@@ -348,9 +356,9 @@ function endPlacement(game, seat) {
     game.active = 1 - seat;
     return "";
   }
-  if (!checkWinner(game)) {
+  if (!checkWinner(game, false)) {
     combat(game);
-    if (!checkWinner(game)) startTurn(game);
+    if (!checkWinner(game, true)) startTurn(game);
   }
   return "";
 }
@@ -408,10 +416,12 @@ function removeDead(game, lines) {
   });
 }
 
-// The game ends once anyone is at 0 or less, or at the winning Morale, and one player is ahead.
-function checkWinner(game) {
+// The game ends if anyone is at 0 Morale or less, and one player is ahead. Reaching the
+// winning Morale only counts at the end of a turn.
+function checkWinner(game, endOfTurn) {
   const a = game.players[0].morale, b = game.players[1].morale;
-  if (a === b || (Math.min(a, b) > 0 && Math.max(a, b) < WINNING_MORALE)) return false;
+  const reachedGoal = endOfTurn && Math.max(a, b) >= WINNING_MORALE;
+  if (a === b || (Math.min(a, b) > 0 && !reachedGoal)) return false;
   endGame(game, a > b ? 0 : 1);
   return true;
 }

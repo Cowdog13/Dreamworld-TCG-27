@@ -180,8 +180,8 @@ func _show_choices() -> void:
 		"dreamplane":
 			var plane: Dictionary = view.you.stack[-1]
 			waiting = "%s is choosing whether to pass their Dreamplane…" % view.opponent.name
-			%Status.text = "You flipped %s: %d energy now, then %d each turn. Passing swaps it for the next one." % [
-				plane.name, plane.mentality, plane.tenacity]
+			%Status.text = "%s gives %d energy now, then %d each turn, and %d %s dedication. Passing discards it for the next one." % [
+				plane.name, plane.mentality, plane.tenacity, plane.dedication, plane.faction]
 			main = "Keep it"
 			other = "Pass it"
 		"placement":
