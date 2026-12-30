@@ -1,0 +1,9 @@
+logger:
+  level: INFO
+session:
+  # One live connection per account. A second sign-in replaces the first, so a
+  # player can never be matched against themselves.
+  single_socket: true
+matchmaker:
+  # Seconds between matching passes.
+  interval_sec: 2
