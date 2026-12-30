@@ -29,6 +29,8 @@ services:
         exec /nakama/nakama --name dreamworld --database.address postgres:localdb@postgres:5432/nakama --config /config.yml
     volumes:
       - ./nakama.yml:/config.yml:ro
+      - ./rules:/game/rules:ro
+      - ../cards:/game/cards:ro
     ports:
       - "7350:7350"             # game traffic
       - "127.0.0.1:7351:7351"   # admin console, this computer only

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts two copies of the game against the local server and has them sign up,
-# find each other, exchange a message and leave.
+# find each other, play a whole game, then start another that one of them leaves.
+# With a screenshot folder it needs a screen and shows combat at normal speed.
 # Usage: GODOT=/path/to/godot tests/two_players.sh [screenshot folder]
 set -uo pipefail
 cd "$(dirname "$0")/.."

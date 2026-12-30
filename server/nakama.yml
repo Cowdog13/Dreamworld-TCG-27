@@ -7,3 +7,6 @@ session:
 matchmaker:
   # Seconds between matching passes.
   interval_sec: 2
+runtime:
+  path: /game
+  js_entrypoint: rules/dreamworld.js

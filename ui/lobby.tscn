@@ -19,9 +19,17 @@ unique_name_in_owner = true
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 
+[node name="DeckLabel" type="Label" parent="Box"]
+text = "Your deck"
+
+[node name="Deck" type="OptionButton" parent="Box"]
+unique_name_in_owner = true
+disabled = true
+
 [node name="Find" type="Button" parent="Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 56)
+disabled = true
 text = "Find match"
 
 [node name="SignOut" type="Button" parent="Box"]
