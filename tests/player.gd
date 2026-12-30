@@ -36,12 +36,16 @@ func play() -> void:
 	await screen("Lobby")
 	await shot("lobby")
 
-	# A cancelled search must not leave a ticket behind that could be matched.
-	press("Find")
-	await pause(0.5)
-	press("Find")
-	await pause(5.0)
-	check(main.screen.name.begins_with("Lobby"), "matched after cancelling")
+	# The host cancels a search, then stays idle while the guest is searching.
+	# If the cancelled ticket were still queued, the guest would be matched alone.
+	if opts.role == "host":
+		press("Find")
+		await pause(0.5)
+		press("Find")
+		await pause(6.0)
+		check(main.screen.scene_file_path.ends_with("lobby.tscn"), "matched after cancelling")
+	else:
+		await pause(2.0)
 
 	press("Find")
 	await status("Looking for an opponent…")
