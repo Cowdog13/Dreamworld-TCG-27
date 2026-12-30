@@ -9,18 +9,18 @@ signal signed_in
 signal signed_out(reason: String)
 signal match_joined
 signal match_failed(reason: String)
-signal opponent_joined(username: String)
-signal opponent_left(username: String)
+## The game server's rules sent something. ui/match.gd handles each kind.
 signal message_received(kind: String, data: Dictionary)
 
 const MATCH_QUERY := "+properties.mode:casual"
-const MATCH_PROPERTIES := {"mode": "casual"}
 const GAME_MESSAGE := 1
 ## How long to wait for a matched opponent who never arrives.
 const OPPONENT_TIMEOUT_SEC := 10.0
 
 var username := ""
 var opponent := ""
+## The last deck the player searched with.
+var deck := ""
 
 var _client: NakamaClient
 var _socket: NakamaSocket
@@ -60,13 +60,22 @@ func sign_out() -> void:
 	signed_out.emit("")
 
 
+## Returns {decks: names to choose from, problem: why there are none, or ""}.
+func list_decks() -> Dictionary:
+	var reply: NakamaAPI.ApiRpc = await _socket.rpc_async("decks")
+	if reply.is_exception():
+		return {"decks": [], "problem": "The game server doesn't know the rules yet. Start it again with the command in the README."}
+	return JSON.parse_string(reply.payload)
+
+
 ## Joins the queue. match_joined or match_failed follows once there is a result.
-func find_match() -> void:
+func find_match(with_deck: String) -> void:
 	if _searching or _joining or _match_id != "":
 		return
 	_searching = true
+	deck = with_deck
 	var ticket: NakamaRTAPI.MatchmakerTicket = await _socket.add_matchmaker_async(
-		MATCH_QUERY, 2, 2, MATCH_PROPERTIES)
+		MATCH_QUERY, 2, 2, {"mode": "casual", "deck": deck})
 	if ticket.is_exception():
 		_searching = false
 		match_failed.emit("Could not join the queue. Please try again.")
@@ -93,7 +102,7 @@ func leave_match() -> void:
 		await _socket.leave_match_async(id)
 
 
-## Sends a game message to the opponent.
+## Sends a move to the game server, which decides whether it is allowed.
 func send(kind: String, data: Dictionary = {}) -> void:
 	if _match_id != "":
 		_socket.send_match_state_async(
@@ -185,16 +194,12 @@ func _on_presence(event: NakamaRTAPI.MatchPresenceEvent) -> void:
 	if event.match_id != _match_id:
 		return
 	_add_players(event.joins)
-	for player in event.leaves:
-		if player.username == opponent:
-			opponent_left.emit(opponent)
 
 
 func _add_players(players: Array) -> void:
 	for player in players:
 		if player.username != username and opponent == "":
 			opponent = player.username
-			opponent_joined.emit(opponent)
 
 
 func _on_match_state(state: NakamaRTAPI.MatchData) -> void:

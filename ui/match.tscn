@@ -10,53 +10,105 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Opponent" type="Label" parent="."]
-unique_name_in_owner = true
-anchors_preset = 10
+[node name="Rows" type="VBoxContainer" parent="."]
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 24.0
-offset_bottom = 64.0
-theme_override_font_sizes/font_size = 24
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = -12.0
+theme_override_constants/separation = 10
+
+[node name="Table" type="HBoxContainer" parent="Rows"]
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Sides" type="VBoxContainer" parent="Rows/Table"]
+custom_minimum_size = Vector2(220, 0)
+
+[node name="OpponentName" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+text_overrun_behavior = 3
+
+[node name="OpponentMorale" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 26
+
+[node name="OpponentInfo" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Turn" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.7)
+size_flags_vertical = 6
+
+[node name="YouName" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 20
+text_overrun_behavior = 3
+
+[node name="YouMorale" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 26
+
+[node name="YouInfo" type="Label" parent="Rows/Table/Sides"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Boards" type="VBoxContainer" parent="Rows/Table"]
+theme_override_constants/separation = 8
+
+[node name="OpponentBoard" type="GridContainer" parent="Rows/Table/Boards"]
+unique_name_in_owner = true
+columns = 4
+
+[node name="Status" type="Label" parent="Rows/Table/Boards"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 17
 text = "Waiting for opponent…"
 horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-[node name="Status" type="Label" parent="."]
+[node name="YourBoard" type="GridContainer" parent="Rows/Table/Boards"]
 unique_name_in_owner = true
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -20.0
-offset_bottom = 20.0
-horizontal_alignment = 1
+columns = 4
 
-[node name="You" type="Label" parent="."]
+[node name="Right" type="VBoxContainer" parent="Rows/Table"]
+size_flags_horizontal = 3
+
+[node name="Log" type="RichTextLabel" parent="Rows/Table/Right"]
 unique_name_in_owner = true
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -64.0
-offset_bottom = -24.0
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 13
+scroll_following = true
 
-[node name="Buttons" type="VBoxContainer" parent="."]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -144.0
-offset_top = -104.0
-offset_right = -24.0
-offset_bottom = -24.0
-
-[node name="Wave" type="Button" parent="Buttons"]
+[node name="Main" type="Button" parent="Rows/Table/Right"]
 unique_name_in_owner = true
-disabled = true
-text = "Wave"
+visible = false
+custom_minimum_size = Vector2(0, 48)
 
-[node name="Leave" type="Button" parent="Buttons"]
+[node name="Other" type="Button" parent="Rows/Table/Right"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 40)
+
+[node name="Leave" type="Button" parent="Rows/Table/Right"]
 unique_name_in_owner = true
 text = "Leave match"
+
+[node name="Scroll" type="ScrollContainer" parent="Rows"]
+custom_minimum_size = Vector2(0, 116)
+vertical_scroll_mode = 0
+
+[node name="Hand" type="HBoxContainer" parent="Rows/Scroll"]
+unique_name_in_owner = true
